@@ -82,7 +82,7 @@ export function camPose(t, pos, look, fwd = new THREE.Vector3()) {
 }
 
 /** reel mode: the page is driven frame by frame through window.setTime(t) */
-export function ReelDriver() {
+export function ReelDriver({ playing }) {
   const { advance, scene, camera } = useThree()
   useEffect(() => {
     // the moon sits up and to the right of where the camera ends up looking, and climbs as night falls
@@ -98,13 +98,14 @@ export function ReelDriver() {
     window.reelReady = true
     // in the browser the reel plays by itself and loops; ?render hands the clock to the exporter (render.py)
     let raf = 0
-    if (!new URLSearchParams(window.location.search).has('render')) {
+    if (!playing) window.setTime(0)
+    else if (!new URLSearchParams(window.location.search).has('render')) {
       const start = performance.now()
       const loop = () => { window.setTime(((performance.now() - start) / 1000) % DUR); raf = requestAnimationFrame(loop) }
       raf = requestAnimationFrame(loop)
     }
     return () => { cancelAnimationFrame(raf); delete window.setTime }
-  }, [advance, scene, camera])
+  }, [advance, scene, camera, playing])
   return null
 }
 

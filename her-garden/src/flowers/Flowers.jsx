@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { SPECIES, SPECIES_KEYS } from './geometry'
-import { layoutFlowers } from './layout'
+import { SPECIES } from './geometry'
+import { layoutFlowers, plantPathBeds } from './layout'
 import { windUniforms, windGLSL } from '../shaders/wind'
 import { setHeads } from '../store'
 import { SUN } from '../world/Landscape'
@@ -43,14 +43,16 @@ function flowerMaterial() {
   return m
 }
 
-export default function Flowers({ density = 1 }) {
+export default function Flowers({ density = 1, reelOnly = false }) {
   const meshes = useMemo(() => {
-    const { bySpecies, heads } = layoutFlowers(density)
+    const { bySpecies, heads } = reelOnly
+      ? { bySpecies: { lily: [], sunflower: [] }, heads: [] }
+      : layoutFlowers(density)
+    plantPathBeds(bySpecies, heads, reelOnly)
     setHeads('mesh', heads)
     const mat = flowerMaterial()
     const dummy = new THREE.Object3D()
-    return SPECIES_KEYS.map((k) => {
-      const list = bySpecies[k]
+    return Object.entries(bySpecies).filter(([, list]) => list.length).map(([k, list]) => {
       const geo = SPECIES[k].build()
       const tint = new Float32Array(list.length * 3)
       const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length))
@@ -63,12 +65,13 @@ export default function Flowers({ density = 1 }) {
         tint.set([f.tint.r, f.tint.g, f.tint.b], i * 3)
       })
       geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3))
+      mesh.name = k
       mesh.count = list.length
       mesh.frustumCulled = false
       mesh.receiveShadow = true
       return mesh
     })
-  }, [density])
+  }, [density, reelOnly])
   console.info('[valley] 3D flowers:', meshes.reduce((a, m) => a + m.count, 0))
   return <group>{meshes.map((m, i) => <primitive key={i} object={m} />)}</group>
 }

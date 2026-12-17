@@ -291,5 +291,41 @@ export const SPECIES = {
       return b.build()
     },
   },
+  lily: {
+    name: 'Oriental lily', latin: 'Lilium (Oriental hybrids)', scale: [0.9, 1.14], tints: ['#fffaf1', '#ffd9de', '#fff0ed'],
+    build() {
+      const h = 1.12, b = new Builder(h), stalk = stemCurve(h), throat = stalk.getPointAt(1)
+      b.tube(stalk, 0.014, 0.009, STEM)
+      for (let i = 0; i < 7; i++) {
+        const angle = i * 2.4
+        b.leaf(stalk.getPointAt(0.15 + i * 0.1), V(Math.cos(angle), 0.65, Math.sin(angle)), 0.22, 0.029, LEAF2)
+      }
+
+      // Build the trumpet on a tilted axis so its throat is visible from the path.
+      const axis = V(0, 0.58, 0.82).normalize()
+      const right = V(1, 0, 0), up = V(0, axis.z, -axis.y)
+      const cream = C('#fff6df'), blush = C('#eaa7b0'), gold = C('#edcc83')
+      for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3
+        const radial = right.clone().multiplyScalar(Math.cos(angle)).addScaledVector(up, Math.sin(angle))
+        const side = right.clone().multiplyScalar(-Math.sin(angle)).addScaledVector(up, Math.cos(angle))
+        const width = i % 2 ? 0.068 : 0.083
+        b.grid(10, 6, (u, v) => {
+          const across = 2 * v - 1
+          const halfWidth = width * Math.sin(Math.PI * u) ** 0.85
+          return throat.clone()
+            .addScaledVector(radial, 0.018 + 0.21 * u ** 1.4)
+            .addScaledVector(side, across * halfWidth)
+            .addScaledVector(axis, 0.19 * u - 0.14 * u ** 3 + 0.32 * halfWidth * across ** 2)
+        }, (u, v) => cream.clone().lerp(blush, (1 - Math.abs(2 * v - 1)) ** 3 * Math.sin(Math.PI * u))
+          .lerp(gold, (1 - u) ** 3), true)
+
+        const tip = throat.clone().addScaledVector(axis, 0.145).addScaledVector(radial, 0.054)
+        b.tube(new THREE.LineCurve3(throat, tip), 0.0035, 0.0025, gold, 4, 2)
+        b.blob(tip, 0.009, 0.004, 0.004, C('#a45828'), false, 4)
+      }
+      return b.build()
+    },
+  },
 }
 export const SPECIES_KEYS = Object.keys(SPECIES)

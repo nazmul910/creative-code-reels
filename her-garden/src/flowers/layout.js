@@ -4,8 +4,8 @@ import { SPECIES, SPECIES_KEYS } from './geometry'
 import { rng, fbm, noise2, heightAt, distToPath, PATH, DETAIL_BAND, NEAR } from '../world/terrain'
 import * as THREE from 'three'
 
-// poppies and cosmos now come from the photo asset library (garden/PhotoFlowers.jsx)
-const PHOTO_SPECIES = new Set(['poppy', 'cosmos'])
+// Poppies and cosmos use the photo atlas. Lilies grow in the path-side beds below.
+const SKIP_MEADOW = new Set(['poppy', 'cosmos', 'lily'])
 
 export function layoutFlowers(density = 1) {
   const R = rng(7)
@@ -25,7 +25,7 @@ export function layoutFlowers(density = 1) {
       if (R() > dens) continue
       let best = 'meadow', bw = -1
       SPECIES_KEYS.forEach((k, i) => {
-        if (PHOTO_SPECIES.has(k)) return
+        if (SKIP_MEADOW.has(k)) return
         const n = noise2(px * 0.13 + offs[i][0], pz * 0.13 + offs[i][1])
         const w = SPECIES[k].weight * Math.pow(n, 3) * (0.7 + R() * 0.6)
         if (w > bw) { bw = w; best = k }
@@ -45,5 +45,35 @@ export function layoutFlowers(density = 1) {
   return { bySpecies: out, heads }
 }
 
-const HEAD_H = { poppy: 0.95, rose: 0.85, lavender: 1.0, daisy: 0.62, cosmos: 1.1, cornflower: 0.78, tulip: 0.8, marigold: 0.58, meadow: 0.4, sunflower: 1.45, iris: 0.95 }
+const HEAD_H = { poppy: 0.95, rose: 0.85, lavender: 1.0, daisy: 0.62, cosmos: 1.1, cornflower: 0.78, tulip: 0.8, marigold: 0.58, meadow: 0.4, sunflower: 1.45, iris: 0.95, lily: 1.12 }
 export const headHeight = (k) => HEAD_H[k]
+
+// Small mixed beds at the entrance, beside the reel camera walk, and farther along the trail.
+export function plantPathBeds(bySpecies, heads, reelOnly) {
+  const R = rng(314)
+  const beds = reelOnly ? [0.228, 0.267, 0.306, 0.333] : [0.032, 0.073, 0.15, 0.228, 0.267, 0.306, 0.333, 0.46, 0.61, 0.78, 0.93]
+  beds.forEach((progress, index) => {
+    const centre = PATH.getPointAt(progress)
+    const forward = PATH.getTangentAt(progress)
+    const side = index % 2 ? -1 : 1
+    for (const type of ['lily', 'sunflower']) {
+      const sp = SPECIES[type]
+      const count = type === 'lily' ? 4 : 3
+      for (let i = 0; i < count; i++) {
+        // A single sunflower across the path frames the lilies on the approach.
+        const opposite = type === 'sunflower' && i === count - 1
+        const along = (i - (count - 1) / 2) * 0.56 + (R() - 0.5) * 0.28 + (opposite ? 1.3 : 0)
+        const plantSide = opposite ? -side : side
+        const across = plantSide * (type === 'lily' ? 0.88 + R() * 0.55 : 1.65 + R() * 0.65)
+        const x = centre.x + forward.x * along - forward.z * across
+        const z = centre.z + forward.z * along + forward.x * across
+        const y = heightAt(x, z)
+        const s = sp.scale[0] + R() * (sp.scale[1] - sp.scale[0])
+        const rot = Math.atan2(-forward.x, -forward.z) - plantSide * 0.35 + (R() - 0.5) * 0.75
+        const tint = new THREE.Color(sp.tints[Math.floor(R() * sp.tints.length)])
+        bySpecies[type].push({ x, y, z, rot, s, tilt: (R() - 0.5) * 0.1, tint })
+        heads.push({ x, y: y + headHeight(type) * s, z, type, s })
+      }
+    }
+  })
+}

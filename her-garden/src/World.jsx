@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette, DepthOfField } from '@react-three/postprocessing'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Terrain, Grass, SpriteFlowers, LeafSprites, SpriteScale, Sky, Clouds, SUN, FOG } from './world/Landscape'
 import { Pollen, DriftingPetals, LightRays } from './world/Atmosphere'
 import Flowers from './flowers/Flowers'
@@ -60,7 +60,9 @@ function Sun({ mapSize }) {
 
 const FX = new URLSearchParams(window.location.search).get('fx') !== '0' // ?fx=0 turns off post effects (debugging)
 
-export default function World({ quality = 'high' }) {
+export default function World({ quality = 'high', playing, onReady }) {
+  // Suspense commits the world once its flower textures are available.
+  useEffect(onReady, [onReady])
   const q = QUALITY[quality] || QUALITY.high
   return (
     <>
@@ -77,14 +79,14 @@ export default function World({ quality = 'high' }) {
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
       {/* hand-built 3D species are now a supporting cast; the photo library leads */}
-      {!REEL && <Flowers density={q.flowers * 0.5} />}
+      <Flowers density={q.flowers * 0.5} reelOnly={REEL} />
       <PhotoFlowers quality={quality} />
       {!REEL && <Rabbits />}
       {!location.search.includes('nob') && <Butterflies count={q.butterflies} />}
       <Pollen />
       <DriftingPetals />
       <LightRays />
-      {REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
+      {REEL ? <><ReelDriver playing={playing} /><ReelCamera /></> : <CameraDirector playing={playing} />}
       {REEL && <DayNightFlowers />}
       <NightFlowers />
       <Fireflies />

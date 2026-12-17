@@ -18,7 +18,7 @@ const damp = THREE.MathUtils.damp
  *  - click a flower: fly in to explore it; click empty space, scroll, Esc or the button to return
  *  - idle: a very slow drift
  */
-export default function CameraDirector() {
+export default function CameraDirector({ playing }) {
   const { camera, gl, size } = useThree()
   const focus = useValley((s) => s.focus)
   const s = useMemo(() => ({
@@ -31,11 +31,12 @@ export default function CameraDirector() {
 
   // intro flight
   useEffect(() => {
+    if (!playing) return
     const q = new URLSearchParams(window.location.search)
     if (q.has('p')) { s.intro = 1; s.p = s.pT = Number(q.get('p')); useValley.getState().set({ started: true }); return }
     const tw = gsap.to(s, { intro: 1, duration: 8, ease: 'power2.inOut', delay: 0.5, onComplete: () => useValley.getState().set({ started: true }) })
     return () => tw.kill()
-  }, [])
+  }, [playing, s])
 
   // focus in / out on a flower
   useEffect(() => {

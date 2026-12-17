@@ -1,0 +1,52 @@
+.garden-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 48% 40%, #fffaeb 8%, transparent 65%),
+    linear-gradient(150deg, #d2dac0, #f5e9cd 60%, #e6c6af);
+}
+.intro-title {
+  margin: 0;
+  text-align: center;
+  color: #324333;
+  font: 500 clamp(4.1rem, min(13vw, 22vh), 9rem)/0.93 var(--serif);
+  letter-spacing: -0.055em;
+}
+.intro-line {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.15em 0.21em;
+  margin-bottom: -0.1em;
+}
+.intro-word { display: inline-block; transform-origin: left bottom; }
+em.intro-word { position: relative; color: #a74f4c; }
+.intro-underline {
+  position: absolute;
+  bottom: -0.16em;
+  left: 4%;
+  width: 100%;
+  height: 0.09em;
+  border-top: 2px solid #bd8a4c;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+  transform-origin: left center;
+}
+.intro-flowers { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.intro-stem {
+  position: absolute;
+  bottom: -8%;
+  width: min(27vw, 38vh);
+  background: url('/garden/atlas.webp') no-repeat;
+  transform-origin: center bottom;
+  filter: saturate(0.78);
+}
+.intro-stem--left { left: 0; transform: rotate(11deg); }
+.intro-stem--right { right: 2%; transform: rotate(-17deg); width: min(25vw, 31vh); }
+@media (max-aspect-ratio: 3/4) {
+  .intro-stem--left { left: -8%; bottom: -3%; width: 48vw; }
+  .intro-stem--right { right: -6%; bottom: -2%; width: 36vw; }
+}

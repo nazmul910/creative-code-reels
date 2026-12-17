@@ -10,7 +10,7 @@ import { ReelOverlay } from './night/Reel'
 // ?q=low | medium | high (default high). Lower it on laptops with integrated graphics.
 const quality = new URLSearchParams(window.location.search).get('q') || 'high'
 
-export default function App() {
+export default function App({ playing, onReady }) {
   return (
     <>
       <div style={CODE ? { position: 'fixed', left: 0, top: 0, width: '100%', height: SCENE_H } : { position: 'fixed', inset: 0 }}>
@@ -22,12 +22,12 @@ export default function App() {
         camera={{ fov: CODE ? 48 : 55, near: 0.05, far: 2000, position: [26, 46, 118] }}
       >
         <Suspense fallback={null}>
-          <World quality={quality} />
+          <World quality={quality} playing={playing} onReady={onReady} />
         </Suspense>
       </Canvas>
       </div>
       {CODE && <><style>{'html,body,#root{background:#000 !important}'}</style><CodeEditor /></>}
-      {REEL ? <ReelOverlay /> : <Overlay />}
+      {REEL ? <ReelOverlay /> : playing && <Overlay />}
     </>
   )
 }
