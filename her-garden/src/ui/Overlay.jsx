@@ -16,6 +16,7 @@ export default function Overlay() {
     <div className="ui">
       <header className="bar">
         {/* <span className="brand">Where flowers dream<small>Step into a world that blooms with life</small></span> */}
+        
         <nav>
           <button className="pill" onClick={toggleSound} aria-pressed={sound} title="Nature sounds">
             {sound ? Icon.soundOn : Icon.soundOff}<span>{sound ? 'Sound on' : 'Sound off'}</span>
